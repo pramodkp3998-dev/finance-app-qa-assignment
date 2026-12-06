@@ -1,6 +1,7 @@
 const http = require('http');
 const { test, expect } = require('@playwright/test');
 const apiConfig = require('../../config/api.config');
+const { validTransaction, invalidTransactions } = require('../../utils/testData');
 
 let server;
 let baseURL;
@@ -10,6 +11,8 @@ function sendJson(response, status, body) {
   response.writeHead(status, { 'Content-Type': 'application/json' });
   response.end(JSON.stringify(body));
 }
+
+test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
   server = http.createServer((request, response) => {
@@ -58,29 +61,18 @@ test.afterAll(async () => {
 test('creates a valid transaction', async ({ request }) => {
   const response = await request.post(`${baseURL}/transactions`, {
     headers: apiConfig.headers,
-    data: {
-      amount: 125.5,
-      description: 'Grocery shopping',
-      category: 'Groceries',
-      type: 'expense'
-    }
+    data: validTransaction
   });
 
   expect(response.status()).toBe(201);
   const body = await response.json();
-  expect(body).toMatchObject({
-    id: 1,
-    amount: 125.5,
-    description: 'Grocery shopping',
-    category: 'Groceries',
-    type: 'expense'
-  });
+  expect(body).toMatchObject(validTransaction);
 });
 
 test('rejects a zero amount', async ({ request }) => {
   const response = await request.post(`${baseURL}/transactions`, {
     headers: apiConfig.headers,
-    data: { amount: 0, description: 'Invalid transaction' }
+    data: invalidTransactions.zeroAmount
   });
 
   expect(response.status()).toBe(400);
@@ -90,7 +82,7 @@ test('rejects a zero amount', async ({ request }) => {
 test('rejects a missing description', async ({ request }) => {
   const response = await request.post(`${baseURL}/transactions`, {
     headers: apiConfig.headers,
-    data: { amount: 50, description: '' }
+    data: invalidTransactions.missingDescription
   });
 
   expect(response.status()).toBe(400);
@@ -100,12 +92,12 @@ test('rejects a missing description', async ({ request }) => {
 test('returns the created transaction in the collection', async ({ request }) => {
   await request.post(`${baseURL}/transactions`, {
     headers: apiConfig.headers,
-    data: { amount: 3000, description: 'Salary', type: 'income' }
+    data: validTransaction
   });
 
   const response = await request.get(`${baseURL}/transactions`);
   expect(response.status()).toBe(200);
   expect(await response.json()).toEqual([
-    expect.objectContaining({ id: 1, amount: 3000, description: 'Salary' })
+    expect.objectContaining({ id: 1, ...validTransaction })
   ]);
 });

@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { AddTransactionPage } = require('./pages/AddTransactionPage');
+const { validTransaction, invalidTransactions } = require('../../utils/testData');
 
 const transactionForm = `
   <html>
@@ -49,12 +50,7 @@ test.beforeEach(async ({ page }) => {
 test('adds a valid expense transaction', async ({ page }) => {
   const form = new AddTransactionPage(page);
 
-  await form.fillTransaction({
-    amount: '125.50',
-    description: 'Grocery shopping',
-    category: 'Groceries',
-    type: 'expense'
-  });
+  await form.fillTransaction(validTransaction);
   await form.save();
 
   await expect(page.getByRole('alert')).toHaveText('Transaction added successfully');
@@ -64,7 +60,7 @@ test('adds a valid expense transaction', async ({ page }) => {
 test('rejects a transaction with an empty amount', async ({ page }) => {
   const form = new AddTransactionPage(page);
 
-  await form.fillTransaction({ amount: '', description: 'Missing amount' });
+  await form.fillTransaction(invalidTransactions.emptyAmount);
   await form.save();
 
   await expect(page.getByRole('alert')).toHaveText('Amount must be greater than zero');
@@ -74,7 +70,7 @@ test('rejects a transaction with an empty amount', async ({ page }) => {
 test('rejects a transaction with a negative amount', async ({ page }) => {
   const form = new AddTransactionPage(page);
 
-  await form.fillTransaction({ amount: '-25', description: 'Invalid expense' });
+  await form.fillTransaction(invalidTransactions.negativeAmount);
   await form.save();
 
   await expect(page.getByRole('alert')).toHaveText('Amount must be greater than zero');
@@ -84,7 +80,7 @@ test('rejects a transaction with a negative amount', async ({ page }) => {
 test('requires a description', async ({ page }) => {
   const form = new AddTransactionPage(page);
 
-  await form.fillTransaction({ amount: '20', description: '' });
+  await form.fillTransaction(invalidTransactions.missingDescription);
   await form.save();
 
   await expect(page.getByRole('alert')).toHaveText('Description is required');

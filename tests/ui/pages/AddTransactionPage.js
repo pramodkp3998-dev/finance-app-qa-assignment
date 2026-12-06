@@ -14,8 +14,8 @@ class AddTransactionPage {
   }
 
   async fillTransaction({ amount, description, category = 'Groceries', type = 'expense' }) {
-    await this.amount.fill(amount);
-    await this.description.fill(description);
+    await this.amount.fill(amount == null ? '' : String(amount));
+    await this.description.fill(description == null ? '' : String(description));
     await this.category.selectOption(category);
     await this.type.selectOption(type);
   }
