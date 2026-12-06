@@ -1,86 +1,93 @@
-# Finance App QA Assignment
+# Finance/QA Application Testing Assignment
 
-QA automation repository for the Add Transaction module.
+## Application selection
 
-## Initial Scope
+- **UI application:** OrangeHRM Open Source demo (`https://opensource-demo.orangehrmlive.com`). OrangeHRM provides a public login module and payroll/HR workflows. It was selected because no local server or credentials are needed and the login flow is stable enough for Page Object Model automation.
+- **API application:** Reqres (`https://reqres.in/api`), used as the public REST API requested for the API section. It provides public success and failure responses suitable for smoke testing.
 
-- Manual test coverage
-- Playwright UI automation using Page Object Model
-- API validation automation
-- Maintainable reusable utilities
+## Framework and language
 
-## Planned Structure
+- Playwright Test
+- JavaScript / Node.js
+- Page Object Model for UI tests
+
+## Repository structure
 
 ```text
-test-cases/
-tests/
-  ui/
-    pages/
-  api/
+test-cases/manual-test-cases.md
+ui-tests/
+  login.spec.js
+  pages/LoginPage.js
+api-tests/
+  users.spec.js
 config/
-utils/
-docs/
+  reqres.config.js
+playwright.config.js
 ```
 
 ## Prerequisites
 
 - Node.js 18 or later
 - npm
-- Playwright Chromium browser
+- Internet access
 
-## Installation
+## Setup
 
-```bash
+```powershell
 npm install
 npx playwright install chromium
 ```
 
-## Test Execution
+## Run tests
 
-Run all UI and API tests:
+Run all new UI and API tests:
 
-```bash
+```powershell
 npm test
 ```
 
-Run UI tests only:
+Run only OrangeHRM UI tests:
 
-```bash
+```powershell
 npm run test:ui
 ```
 
-Run API tests only:
+Run only Reqres API tests:
 
-```bash
+```powershell
 npm run test:api
 ```
 
-Open the HTML report after a run:
+Open the HTML report:
 
-```bash
+```powershell
 npm run report
 ```
 
-## Framework Details
+## UI credentials
 
-- **UI framework:** Playwright Test with JavaScript
-- **Design pattern:** Page Object Model
-- **API framework:** Playwright API request fixture with a local mock HTTP server
-- **Artifacts:** HTML report, Playwright trace, screenshots, and videos on failure
-- **Configuration:** `playwright.config.js` and `config/api.config.js`
+The public demo exposes these credentials:
 
-## Repository Structure
+- Username: `Admin`
+- Password: `admin123`
 
-```text
-test-cases/             # Manual test cases
-tests/ui/               # Browser automation and page objects
-tests/api/              # API validation tests
-config/                 # Environment and API configuration
-utils/                  # Reusable test data and helper utilities
-docs/                   # Pull request and supporting documentation
+## Environment variables
+
+- `BASE_URL`: OrangeHRM base URL. Defaults to `https://opensource-demo.orangehrmlive.com`.
+- `API_BASE_URL`: Reqres API base URL. Defaults to `https://reqres.in/api`.
+
+Example:
+
+```powershell
+$env:BASE_URL="https://opensource-demo.orangehrmlive.com"
+$env:API_BASE_URL="https://reqres.in/api"
+npm test
 ```
 
-## Environment Variables
+## Assumptions and limitations
 
-- `BASE_URL`: UI application base URL; defaults to `http://127.0.0.1:4173`
-- `API_BASE_URL`: API base URL; defaults to `http://127.0.0.1:4174`
+- OrangeHRM and Reqres are public shared demo environments, so availability and demo data may change.
+- The UI suite verifies login behavior only and does not test payroll or transaction persistence.
+- The API suite uses public demo endpoints and is not a comprehensive OrangeHRM API contract test.
+- Demo environments may occasionally impose rate limits or reset sessions.
+- No real financial or user credentials are used.

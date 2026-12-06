@@ -45,6 +45,7 @@ const transactionForm = `
 
 test.beforeEach(async ({ page }) => {
   await page.setContent(transactionForm);
+  await page.waitForTimeout(5000);
 });
 
 test('adds a valid expense transaction', async ({ page }) => {

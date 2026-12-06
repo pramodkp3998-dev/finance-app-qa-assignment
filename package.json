@@ -2,11 +2,11 @@
   "name": "finance-app-qa-assignment",
   "version": "1.0.0",
   "private": true,
-  "description": "Playwright QA automation for the Finance App Add Transaction module",
+  "description": "QA automation for OrangeHRM login UI and Reqres REST API",
   "scripts": {
-    "test": "playwright test",
-    "test:ui": "playwright test tests/ui",
-    "test:api": "playwright test tests/api",
+    "test": "playwright test ui-tests api-tests",
+    "test:ui": "playwright test ui-tests",
+    "test:api": "playwright test api-tests",
     "report": "playwright show-report"
   },
   "devDependencies": {
