@@ -1,0 +1,32 @@
+class AddTransactionPage {
+  constructor(page) {
+    this.page = page;
+    this.amount = page.getByLabel('Amount');
+    this.description = page.getByLabel('Description');
+    this.category = page.getByLabel('Category');
+    this.type = page.getByLabel('Type');
+    this.saveButton = page.getByRole('button', { name: 'Save Transaction' });
+    this.cancelButton = page.getByRole('button', { name: 'Cancel' });
+  }
+
+  async open() {
+    await this.page.goto('/');
+  }
+
+  async fillTransaction({ amount, description, category = 'Groceries', type = 'expense' }) {
+    await this.amount.fill(amount);
+    await this.description.fill(description);
+    await this.category.selectOption(category);
+    await this.type.selectOption(type);
+  }
+
+  async save() {
+    await this.saveButton.click();
+  }
+
+  async cancel() {
+    await this.cancelButton.click();
+  }
+}
+
+module.exports = { AddTransactionPage };
